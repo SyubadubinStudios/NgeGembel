@@ -131,15 +131,35 @@ export function artDirection({
 
   function pbr(name, u, v, strength = 0.72, bump = 0.0, useAo = false) {
     function map(type) {
-      const texture = loader.load(
-        "_content/Game/materials/" + name + "_" + type + ".jpg",
-        () => {
+      const url = "_content/Game/materials/" + name + "_" + type + ".jpg";
+      let texture;
+      if (location.protocol === "file:" && typeof createImageBitmap === "function") {
+        // Offline Android file:// origin: decode local asset bytes into an origin-clean ImageBitmap
+        // so WebGL2 texImage2D never throws opaque-origin SecurityError.
+        texture = new T.Texture();
+        texture.flipY = false;
+        fetch(url)
+          .then((res) => res.blob())
+          .then((blob) =>
+            createImageBitmap(blob, {
+              imageOrientation: "flipY",
+              premultiplyAlpha: "none",
+            }),
+          )
+          .then((bmp) => {
+            texture.image = bmp;
+            texture.needsUpdate = true;
+            renderer.shadowMap.needsUpdate = true;
+          })
+          .catch(() => {});
+      } else {
+        texture = loader.load(url, () => {
           renderer.shadowMap.needsUpdate = true;
-        },
-      );
+        });
+      }
       texture.wrapS = texture.wrapT = T.RepeatWrapping;
       texture.repeat.set(u, v);
-      texture.anisotropy = Math.min(caps, lite ? 2 : 8);
+      texture.anisotropy = Math.min(caps, lite ? 4 : 8);
       if (type === "Diffuse") texture.colorSpace = T.SRGBColorSpace;
       return texture;
     }
@@ -148,18 +168,16 @@ export function artDirection({
       map: diff,
       roughness: 1,
     });
-    if (!lite || name === "asphalt_02") {
-      material.normalMap = map("nor_gl");
-      material.normalScale.setScalar(strength);
-      const rough = map("Rough");
-      material.roughnessMap = rough;
-      // Height / micro-relief bump from surface texture for depth on brick, clay & asphalt
-      if (!lite && bump > 0) {
-        material.bumpMap = rough;
-        material.bumpScale = bump;
-      }
+    // Normal + roughness maps are very cheap even on mobile GPUs and hugely improve realism!
+    material.normalMap = map("nor_gl");
+    material.normalScale.setScalar(strength);
+    const rough = map("Rough");
+    material.roughnessMap = rough;
+    if (!lite && bump > 0) {
+      material.bumpMap = rough;
+      material.bumpScale = bump;
     }
-    if (useAo && !lite) {
+    if (useAo) {
       material.aoMap = aoTex;
       material.aoMapIntensity = 0.58;
       material.lightMap = lmTex;
@@ -715,7 +733,7 @@ export function artDirection({
       inst.rotation.y = x < 0 ? 0 : Math.PI;
       inst.traverse((o) => {
         if (!o.isMesh) return;
-        o.castShadow = !lite;
+        o.castShadow = true;
         o.receiveShadow = true;
         const mname = o.material?.name || "";
         if (mname.startsWith("CartCanopyRed") && idx > 0) {

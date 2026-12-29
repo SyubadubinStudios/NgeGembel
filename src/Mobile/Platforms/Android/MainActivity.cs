@@ -14,9 +14,14 @@ public class MainActivity : Activity
         game = new Android.Webkit.WebView(this);
         game.Settings.JavaScriptEnabled = true;
         game.Settings.DomStorageEnabled = true;
-        game.Settings.AllowFileAccess = false;
+        game.Settings.AllowFileAccess = true;
+#pragma warning disable CA1422, CS0618
+        game.Settings.AllowFileAccessFromFileURLs = true;
+#pragma warning restore CA1422, CS0618
         game.Settings.AllowContentAccess = false;
         game.Settings.BlockNetworkLoads = true;
+        game.Settings.MediaPlaybackRequiresUserGesture = false;
+        game.SetWebViewClient(new OfflineAssetClient());
         game.SetWebChromeClient(new LocalSession());
         SetContentView(game);
         game.LoadUrl(LocalSession.Page);

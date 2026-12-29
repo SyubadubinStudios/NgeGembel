@@ -28,13 +28,14 @@ Seluruh aset 3D utama dibuat dan diekspor ulang dari Blender 5.2 LTS (`tools/pla
 
 | Pemeriksaan / Check | Hasil / Result |
 | --- | --- |
-| `npm run build` & `dotnet build` | Lulus / Passed. 0 warning, 0 error; semua 6 GLB otomatis disematkan di `android.html`. |
+| `npm run build` & `dotnet build` | Lulus / Passed. 0 warning, 0 error; `android.html` (~2 KB) memakai `fetch` shim lokal + `createImageBitmap` untuk memuat seluruh GLB & tekstur PBR secara offline. |
 | `dotnet run --project src/Tests` | Lulus / Passed. Delapan karakter, enam akhir, jadwal & ingatan 30 warga, inventori, ekonomi, memancing, balap. |
 | `node web/rules.test.mjs` | Lulus / Passed. Jembatan, batas peta, gerbang sirkuit dan pengatur waktu balap. |
 | `node web/access.test.mjs` | Lulus / Passed. Seluruh 18 lokasi dapat dicapai dengan model tabrakan Rapier. |
 | `npm test` & `node tools/screenshots.mjs` | Lulus / Passed. Menu, pergerakan, misi pertama, simpanan SQLite, 0 error konsol/jaringan, memperbarui seluruh screenshot di `docs/screenshots/`. |
 | `node web/journeys.mjs` | Lulus / Passed. Cadangan migrasi, hujan, memancing, peta kawasan, cabang proyek lokal, mulai & batal balap. |
 | Inspeksi visual 6 kawasan (Playwright) | Lulus / Passed. Seluruh 6 kawasan, karakter, Oyen, Vespa, Gerobak, Angkot, Perahu, sawah, tenda & hujan diverifikasi tanpa galat (`Errors: 0`). |
+| Uji APK Android 15 (API 35 Emulator) | Lulus / Passed. 0 error WebGL2/JS (`texImage2D` PBR lewat `createImageBitmap` origin-clean), tekstur aspal/tembok/gerobak & karakter `warga.glb` tajam (`dprCap: 1.5`, MSAA, bayangan lembut), tata letak HUD sentuh rapi; `docs/screenshots/android-menu.png` & `android-game.png` diperbarui. |
 | Installer & rilis (`tools/package.py`) | Lulus / Passed. Windows MSI (`WiX v5`) + Portable ZIP, Android Universal APK (`arm64-v8a` + `x86_64`), Linux Self-Extracting Installer (`.sh`) + `.tar.gz`, macOS Installer Bundle (`.zip`), dan Portable Multi-OS ZIP, plus materi marketing `docs/marketing/`. / All platform installers verified and published to GitHub Releases. |
 | iOS & macOS | Proyek MAUI disiapkan. Memerlukan Mac dan Xcode untuk build & uji simulator/perangkat. / MAUI targets prepared; Apple builds pending Mac & Xcode. |
 

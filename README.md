@@ -92,6 +92,14 @@ Seluruh cuplikan di bawah diambil langsung dari mesin WebGL 2 / Three.js game da
 *Menjelang malam, pendaran UnrealBloom menerangi lampu jalan, lampu teras, bohlam Warung Bu Yati, dan jendela rumah, disertai langit malam berbintang serta kunang-kunang.*
 *At dusk and night, UnrealBloom softly illuminates streetlamps, porch lights, warung bulbs and warm house windows beneath a starry tropical sky and drifting fireflies.*
 
+### 11. Versi Android (100% Offline, WebGL2 PBR & Kontrol Sentuh) / Android Mobile Edition
+| Menu Utama Android | Gameplay Android (Ujang di Kampung Senggol) |
+| :---: | :---: |
+| ![Menu Utama Android](docs/screenshots/android-menu.png) | ![Gameplay Android](docs/screenshots/android-game.png) |
+
+*Tangkapan langsung dari APK Android 100% offline (tanpa izin internet) pada layar 1080×2400 dengan tekstur PBR penuh, bayangan lembut, MSAA, preset grafis yang dapat dipilih, dan stik sentuh virtual.*
+*Direct captures from the 100% offline Android APK (zero network permissions) on a 1080×2400 display with full PBR textures, soft shadows, MSAA, selectable graphics presets and touch controls.*
+
 ---
 
 ## Konten Marketing & Media Sosial / Social Media Marketing Kit

@@ -47,7 +47,7 @@ export function village(places) {
     location.search.includes("lite") || matchMedia("(pointer:coarse)").matches;
   const renderer = new T.WebGLRenderer({
     canvas: document.querySelector("#world"),
-    antialias: !lite,
+    antialias: true,
     powerPreference: "high-performance",
   });
   renderer.shadowMap.enabled = true;
@@ -423,7 +423,7 @@ export function village(places) {
     cat.traverse((o) => {
       if (o.isBone) catBones[o.name] = { bone: o, rest: o.quaternion.clone() };
       if (o.isMesh) {
-        o.castShadow = !lite;
+        o.castShadow = true;
         o.receiveShadow = true;
         // Subtle subsurface warmth on Oyen's pink ears & nose
         if (!lite && o.material?.name?.startsWith("CatPink")) {
@@ -582,8 +582,8 @@ export function village(places) {
     update(s, t, moving, menu, yaw, day);
     updateEnv(s.rain, t, day, sunDir, sky);
 
-    if (!lite && Math.floor(t * 10) !== lastShadow) {
-      lastShadow = Math.floor(t * 10);
+    if (Math.floor(t * (lite ? 3 : 10)) !== lastShadow) {
+      lastShadow = Math.floor(t * (lite ? 3 : 10));
       sun.position.set(x + sunDir.x * 38, sunDir.y * 38, z + sunDir.z * 38);
       sun.target.position.set(x, 0, z);
       renderer.shadowMap.needsUpdate = true;

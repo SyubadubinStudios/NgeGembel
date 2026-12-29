@@ -29,9 +29,9 @@ dotnet build src/Mobile -f net10.0-android -t:SignAndroidPackage -p:AndroidSdkDi
 
 APK uji memakai tanda tangan debug. Simpan kunci rilis di luar repositori. / The test APK is debug signed. Keep release keys outside this repository.
 
-Android menggunakan Activity dan WebView lokal tanpa izin jaringan. `tools/android.mjs` menghasilkan halaman dari markup Razor saat build npm. `GameHost.cs` meneruskan aksi pemain ke sesi C# yang sama dengan versi Windows. Untuk memeriksa menu di emulator uji, jalankan `./tools/check-android.ps1 -Serial emulator-5586` dengan nomor emulator yang sesuai. Perintah ini memasang APK debug.
+Android menggunakan Activity dan WebView lokal 100% offline tanpa izin jaringan (`BlockNetworkLoads = true`, `OfflineAssetClient` mengunci navigasi hanya ke `file:///android_asset/`). `tools/android.mjs` menghasilkan halaman `android.html` (~2 KB) dari markup Razor lengkap dengan `fetch` shim berbasis `XMLHttpRequest` lokal untuk seluruh model GLB dan dekode tekstur PBR lewat `createImageBitmap` (origin-clean) agar WebGL 2 memuat peta albedo/normal/roughness/AO tanpa `SecurityError` `file://`. Mode `Ringan` di perangkat mobile juga mengaktifkan MSAA, bayangan lembut, peta PBR penuh, dan ketajaman `dprCap: 1.5`. `GameHost.cs` meneruskan aksi pemain ke sesi C# yang sama dengan versi Windows. Untuk memeriksa menu di emulator uji, jalankan `./tools/check-android.ps1 -Serial emulator-5554` dengan nomor emulator yang sesuai.
 
-Android runs an offline WebView in a native activity without network permission. The npm build derives Android markup from Razor. GameHost routes input to the same C# session as Windows. The check script installs the debug APK and verifies its menu on a selected test emulator.
+Android runs a 100% offline WebView with no network permission (`BlockNetworkLoads = true`, `OfflineAssetClient` restricts navigation strictly to `file:///android_asset/`). `tools/android.mjs` derives `android.html` (~2 KB) from Razor with a local `XMLHttpRequest`-backed `fetch` shim for GLB models and origin-clean `createImageBitmap` PBR decoding so WebGL 2 loads all albedo/normal/roughness/AO maps with zero `file://` SecurityErrors, rendered at `dprCap: 1.5` with MSAA and soft shadows. `GameHost.cs` routes input to the same C# session as Windows.
 
 ## Linux
 
@@ -61,4 +61,6 @@ dotnet build src/Mobile -f net10.0-ios -r iossimulator-arm64
 4. Catat FPS setelah satu menit di pasar dan saat hujan. / Record FPS after one minute at the market and in rain.
 5. Selesaikan satu putaran, uji simpanan akhir dan jelajah bebas. / Finish a lap, save an ending and verify free exploration.
 
-![Android](screenshots/android-game.png)
+| Menu Utama Android / Android Main Menu | Gameplay Android (Ujang & Kampung Senggol) |
+| :---: | :---: |
+| ![Android Menu](screenshots/android-menu.png) | ![Android Gameplay](screenshots/android-game.png) |

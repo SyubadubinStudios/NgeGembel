@@ -33,7 +33,7 @@ export const PRESETS = {
     planar: false,
     probe: false,
     shadowSize: 1024,
-    dprCap: 0.93,
+    dprCap: 1.5,
     defaultMotionBlur: false,
   },
   sedang: {
@@ -508,9 +508,9 @@ export function createGraphicsPipeline({ renderer, scene, camera, sun, lite, onP
   }
 
   function adapt(fps) {
-    const minRes = quality === "ringan" ? 0.68 : 0.78;
-    if (fps < 22 && resolution > minRes) {
-      resolution = Math.max(minRes, resolution * 0.86);
+    const minRes = quality === "ringan" ? 1.0 : 0.85;
+    if (fps < 20 && resolution > minRes) {
+      resolution = Math.max(minRes, resolution * 0.88);
       resize();
     }
   }

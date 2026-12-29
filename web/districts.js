@@ -352,7 +352,7 @@ export function districts({ scene, box, tree, blocks, rand, ball, pole, rounded,
       van.rotation.y = idx % 2 ? 0 : Math.PI;
       van.traverse((o) => {
         if (!o.isMesh) return;
-        o.castShadow = !lite;
+        o.castShadow = true;
         o.receiveShadow = true;
         if (o.material?.name?.startsWith("AngkotBody") && idx > 0) {
           o.material = o.material.clone();
@@ -381,7 +381,7 @@ export function districts({ scene, box, tree, blocks, rand, ball, pole, rounded,
       boat.rotation.y = (idx % 2 ? 0.08 : -0.08) + Math.PI * 0.02;
       boat.traverse((o) => {
         if (!o.isMesh) return;
-        o.castShadow = !lite;
+        o.castShadow = true;
         o.receiveShadow = true;
         if (o.material?.name?.startsWith("BoatSail")) {
           o.material = o.material.clone();

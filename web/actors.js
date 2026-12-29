@@ -139,7 +139,7 @@ export function actors(scene, lite) {
   const vespaReady = loader.loadAsync("_content/Game/vespa.glb").then(({ scene: vScene }) => {
     vScene.traverse((o) => {
       if (o.isMesh) {
-        o.castShadow = !lite;
+        o.castShadow = true;
         o.receiveShadow = true;
         const mname = o.material?.name || "";
         if (mname.startsWith("VespaHeadlight")) vespaHeadlightMat = o.material;
@@ -179,7 +179,7 @@ export function actors(scene, lite) {
           }
         }
         if (!o.isMesh) return;
-        o.castShadow = !lite;
+        o.castShadow = true;
         o.receiveShadow = true;
 
         // Clone tintable materials per actor cleanly (deduplicated within actor)
