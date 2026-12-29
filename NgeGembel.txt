@@ -1,0 +1,76 @@
+Name: Nge-Gembel
+
+Deskripsi: game petualangan open-world 3D berlatar kampung padat penduduk, permukiman pinggir rel, bantaran kali, kolong jembatan, pasar tradisional, terminal, hingga pelosok desa Indonesia. Pemain menjalani kehidupan karakter nyentrik dengan aktivitas kocak, absurd, dan tak terduga.
+
+Features
+---
+Desain dan Fitur bisa lihat di file @solution-design.md
+
+---
+Notes:
+- Dibangun dengan .NET 10 + Three.js + Blazor Hybrid (wpf/photino) + Rust (low level library - jika diperlukan) untuk target multi-platform (windows, mac, Linux, mobile)
+- Optimasi kode dengan best practice, best performance dan efisiensi memory
+- Dokumentasi yang lengkap, jelas, mudah dengan dua Bahasa (English dan Bahasa Indonesia)
+- Tambahkan screenshot-nya ke readme dan docs
+- Tambahkan info pada dokumentasi dan aplikasi: Dibuat oleh Ariana Mischa Fadhila dan Raihanna Feyza Jasmine dari Syubadubin Studios (scrolling credit)  
+- PLAN.md untuk roadmap pengembangan, dan Progress.md untuk tracking development
+- UI UX-nya yang keren dan professional dibantu dengan skill 'frontend-design'
+- Untuk modelling, sculpting, rigging, animating gunakan Blender MCP
+- Untuk generate Image dan 2D Art bisa dibantu Rodin MCP (Gpt Image Flare)
+- Bisa membuat referensi 3D object dengan mcp gpt image flare dulu baru dibuat dengan blender
+- Buat dengan grafik sekelas AAA game, dengan VFX, animasi, environment, sound, music yang keren dan epic
+- Lengkapi lagi ide game-nya biar lebih seru, tegang dan menyenangkan
+- bisa implementasikan Teknik grafis berikut dalam game biar grafik game makin realistis:
+
+- PBR (Physically Based Rendering): pendekatan material yang meniru perilaku cahaya di dunia nyata. Normal map dan roughness map biasanya bagian dari sistem ini.
+- Photo texture: gambar permukaan dari foto asli (bata, kayu, tanah, kulit) yang ditempel ke model 3D. Biasanya diolah agar *seamless/tileable* dan bebas bayangan bawaan.
+- Albedo / base color: warna asli permukaan tanpa bayangan atau pantulan.
+- Normal map: tekstur penyimpan arah permukaan di tiap piksel, umumnya kebiruan. Memberi kesan tonjolan dan goresan tanpa menambah poligon, tetapi siluet objek tidak berubah.
+- Roughness map: tekstur *grayscale* pengatur kasar-halus permukaan. Hitam berarti licin (pantulan tajam), putih berarti kasar (pantulan menyebar).
+- Metallic map: menentukan bagian mana yang logam dan mana yang bukan.
+- Height / displacement map: menyimpan tinggi-rendah permukaan. *Displacement* mengubah geometri, sedangkan *parallax mapping* hanya menipu mata.
+- Emissive map: bagian yang tampak menyala sendiri, seperti layar atau lava.
+- Translucency: cahaya menembus sebagian material tipis atau lunak, seperti daun atau tirai. Berbeda dari *transparency*, karena benda di belakangnya tidak terlihat jelas.
+- Subsurface scattering: cahaya menyebar di dalam material sebelum keluar lagi, penting untuk kulit dan lilin.
+- Decal: gambar tempelan di atas permukaan, seperti bekas peluru, noda, atau marka jalan.
+
+## Pencahayaan
+
+- Ambient occlusion (AO): penggelapan halus di sudut, celah, dan titik temu antarobjek, sehingga objek terasa menapak.
+- HDRI sky: foto lingkungan 360° dengan rentang terang lebar, dipakai sebagai latar sekaligus sumber cahaya dan pantulan.
+- Soft shadow: bayangan bertepi lembut yang makin kabur saat menjauh dari benda penyebabnya.
+- Global illumination (GI): cahaya yang memantul dari satu permukaan ke permukaan lain.
+- Light baking / lightmap: pencahayaan dihitung di awal lalu disimpan sebagai tekstur, sehingga hemat saat game berjalan.
+- Ray tracing: melacak jalur sinar untuk bayangan, pantulan, dan GI yang lebih akurat, tetapi berat.
+- Screen space reflection (SSR): pantulan yang dihitung dari apa yang tampil di layar. Objek di luar layar atau tertutup tidak bisa terpantul.
+- Reflection probe: "foto" lingkungan sekitar untuk pantulan yang murah, sering jadi cadangan SSR.
+- Planar reflections: pantulan untuk bidang datar (cermin, air tenang, lantai mengilap) dengan merender ulang adegan dari sudut pandang cerminan. Akurat, termasuk untuk objek di luar layar, tetapi berat.
+- Volumetric lighting / fog: berkas cahaya yang terlihat menembus kabut atau debu (*god rays*).
+
+## Efek
+
+- Particles: banyak elemen kecil yang digerakkan dengan aturan tertentu untuk membentuk api, asap, hujan, debu, percikan, atau sihir.
+
+## Kamera dan Post-processing
+
+- Bloom: pendaran cahaya di sekitar area yang sangat terang.
+- Motion blur: kekaburan searah gerakan untuk memberi kesan kecepatan. Sebaiknya bisa dimatikan pemain.
+- Color grade: penyesuaian warna, kontras, dan *tone* seluruh gambar untuk membangun suasana, sering memakai LUT (*lookup table*).
+- Tone mapping: memetakan rentang terang HDR agar pas di layar.
+- Anti-aliasing (MSAA, FXAA, TAA): menghaluskan tepi yang bergerigi. Secara teknis MSAA dilakukan saat rendering, sedangkan FXAA dan TAA setelahnya.
+- Depth of field: latar depan atau belakang dibuat buram seperti lensa kamera.
+- Vignette: tepi layar menggelap.
+- Chromatic aberration: warna bergeser di pinggir gambar.
+- Film grain: bintik halus ala film.
+
+## Performa dan Geometri
+
+- Procedural instancing: menggambar banyak salinan satu model (rumput, pohon, batu) secara efisien, dengan posisi, rotasi, dan ukuran yang diatur oleh aturan atau algoritma.
+- LOD (Level of Detail): objek jauh diganti model yang lebih sederhana.
+- Culling: tidak merender yang tidak terlihat kamera.
+- Shader: program kecil di GPU yang menentukan tampilan piksel dan vertex.
+- Upscaling (DLSS, FSR, XeSS): merender di resolusi rendah lalu diperbesar secara cerdas.
+
+## Catatan Performa
+
+Terutama di *mobile*, normal map, roughness map, dan color grade dengan LUT relatif murah. SSR, soft shadow berkualitas tinggi, translucency, ray tracing, dan particles dalam jumlah besar biasanya lebih berat, jadi perlu diuji di perangkat target.

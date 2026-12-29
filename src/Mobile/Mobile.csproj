@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <TargetFrameworks>net10.0-android</TargetFrameworks>
+    <TargetFrameworks Condition="$([MSBuild]::IsOSPlatform('osx'))">net10.0-ios;net10.0-maccatalyst</TargetFrameworks>
+    <OutputType>Exe</OutputType>
+    <UseMaui>true</UseMaui>
+    <SingleProject>true</SingleProject>
+    <EnableDefaultCssItems>false</EnableDefaultCssItems>
+    <ApplicationId>com.syubadubin.ngegembel</ApplicationId>
+    <ApplicationTitle>Nge-Gembel</ApplicationTitle>
+    <ApplicationDisplayVersion>0.2</ApplicationDisplayVersion>
+    <ApplicationVersion>2</ApplicationVersion>
+    <UseInterpreter Condition="'$(TargetFramework)'!='net10.0-android'">true</UseInterpreter>
+    <RuntimeIdentifiers Condition="'$(TargetFramework)'=='net10.0-android'">android-x64;android-arm64</RuntimeIdentifiers><AndroidPackageFormats>apk</AndroidPackageFormats>
+    <AndroidUseAssemblyStore>true</AndroidUseAssemblyStore>
+    <EmbedAssembliesIntoApk>true</EmbedAssembliesIntoApk>
+    <RunAOTCompilation>false</RunAOTCompilation>
+    <SupportedOSPlatformVersion Condition="'$(TargetFramework)'=='net10.0-android'">24.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="'$(TargetFramework)'=='net10.0-ios'">15.0</SupportedOSPlatformVersion>
+    <SupportedOSPlatformVersion Condition="'$(TargetFramework)'=='net10.0-maccatalyst'">17.0</SupportedOSPlatformVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Game/Game.csproj" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Debug" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Maui.Controls" Version="10.0.130" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Maui" Version="10.0.130" />
+    <MauiIcon Include="Resources/appicon.svg" Color="#123644" />
+    <MauiSplashScreen Include="Resources/mark.svg" Color="#123644" BaseSize="128,128" />
+    <TrimmerRootAssembly Include="Game" />
+    <TrimmerRootAssembly Include="Mobile" />
+  </ItemGroup>
+</Project>

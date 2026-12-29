@@ -1,0 +1,57 @@
+@using Microsoft.JSInterop
+@inject IJSRuntime JS
+@implements IDisposable
+<canvas id="world"></canvas>
+<main id="hud" hidden>
+    <div id="stats"></div>
+    <div id="clock"></div>
+    <div id="goal"></div>
+    <div id="notice" role="status"></div>
+    <button id="action"></button>
+    <button id="talk" hidden></button>
+    <output id="fps"></output>
+    <nav><button data-key="m">Peta · M</button><button data-key="i">Tas · I</button><button data-key="Escape">Menu</button></nav>
+    <div id="pad"></div><div id="touch"><button data-key=" ">↑</button><button data-key="v">V</button></div>
+</main>
+<section id="overlay"><article id="panel">Memuat kampung…</article></section>
+@code {
+    DotNetObjectReference<Play>? reference;
+    World state = new();
+    protected override async Task OnAfterRenderAsync(bool first)
+    {
+        if (first) await JS.InvokeVoidAsync("startGame", reference = DotNetObjectReference.Create(this), World.Places, World.Story, World.Endings, World.Outcomes);
+    }
+    [JSInvokable]
+    public World Start(World save)
+    {
+        state = save is { Hero: >= 0 and < 8, Stage: >= 0, Time: >= 0, X: >= -150 and <= 150, Z: >= -150 and <= 150 }
+            && save.Stage <= World.Story.Length && save.Visits is { Length: 30 }
+            && save.LastTalk is { Length: 30 } && save.RouteVotes is { Length: 6 }
+            && save.Ending is >= -1 and < 6 ? save : new();
+        return state;
+    }
+    [JSInvokable]
+    public object Step(double x, double z, int minutes, bool sprint, int action, int value)
+    {
+        state.X = x;
+        state.Z = z;
+        state.Advance(Math.Clamp(minutes, 0, 5), sprint);
+        string message = "";
+        if (action == -2)
+        {
+            if (state.Stage >= 7) state.Bike = !state.Bike;
+            else message = "Selesaikan misi bengkel dulu.";
+        }
+        message = action switch
+        {
+            -3 => state.Talk(value),
+            -4 => state.Catch(value),
+            -5 => state.Race(value),
+            -6 => state.Choose(value),
+            >= 0 => state.Act(action),
+            _ => message
+        };
+        return new { state, message };
+    }
+    public void Dispose() => reference?.Dispose();
+}

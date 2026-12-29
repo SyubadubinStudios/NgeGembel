@@ -1,0 +1,62 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Nge-Gembel"
+           Manufacturer="Syubadubin Studios"
+           Version="1.0.0.0"
+           UpgradeCode="7A9B4C1E-8D2F-4E6A-B3C5-9F0E1D2A3B4C"
+           Scope="perUser"
+           InstallerVersion="500"
+           Compressed="yes">
+
+    <MajorUpgrade DowngradeErrorMessage="Versi lebih baru dari Nge-Gembel sudah terpasang. / A newer version of Nge-Gembel is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Property Id="ARPCOMMENTS" Value="Dibuat oleh Ariana Mischa Fadhila dan Raihanna Feyza Jasmine dari Syubadubin Studios." />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/SyubadubinStudios/NgeGembel" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="CompanyFolder" Name="Syubadubin Studios">
+        <Directory Id="INSTALLFOLDER" Name="Nge-Gembel" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="AppProgramsFolder" Name="Syubadubin Studios" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder" />
+
+    <ComponentGroup Id="ProductFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(var.PublishDir)\**" />
+    </ComponentGroup>
+
+    <Component Id="AppShortcuts" Directory="AppProgramsFolder" Guid="8E2C5A10-4D3F-4B9E-A211-3C4D5E6F7A8B">
+      <Shortcut Id="StartMenuShortcut"
+                Name="Nge-Gembel"
+                Description="Nge-Gembel — Petualangan Open-World Kampung Indonesia oleh Syubadubin Studios"
+                Target="[INSTALLFOLDER]Desktop.exe"
+                WorkingDirectory="INSTALLFOLDER" />
+      <Shortcut Id="UninstallShortcut"
+                Name="Uninstall Nge-Gembel"
+                Description="Hapus instalasi Nge-Gembel"
+                Target="[SystemFolder]msiexec.exe"
+                Arguments="/x [ProductCode]" />
+      <RemoveFolder Id="RemoveAppProgramsFolder" On="uninstall" />
+      <RegistryValue Root="HKCU" Key="Software\SyubadubinStudios\NgeGembel" Name="StartMenuInstalled" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <Component Id="DesktopShortcutComp" Directory="DesktopFolder" Guid="9F3D6B21-5E4A-4C0F-B322-4D5E6F7A8B9C">
+      <Shortcut Id="DesktopShortcut"
+                Name="Nge-Gembel"
+                Description="Mainkan Nge-Gembel oleh Syubadubin Studios"
+                Target="[INSTALLFOLDER]Desktop.exe"
+                WorkingDirectory="INSTALLFOLDER" />
+      <RegistryValue Root="HKCU" Key="Software\SyubadubinStudios\NgeGembel" Name="DesktopInstalled" Type="integer" Value="1" KeyPath="yes" />
+    </Component>
+
+    <Feature Id="MainFeature" Title="Nge-Gembel" Level="1">
+      <ComponentGroupRef Id="ProductFiles" />
+      <ComponentRef Id="AppShortcuts" />
+      <ComponentRef Id="DesktopShortcutComp" />
+    </Feature>
+  </Package>
+</Wix>
