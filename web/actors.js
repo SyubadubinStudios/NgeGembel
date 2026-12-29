@@ -190,6 +190,19 @@ export function actors(scene, lite) {
           ) {
             if (!clonedCache.has(key)) {
               const cm = mat.clone();
+              // Subsurface Scattering (SSS) wrap-diffuse & warm skin scatter tint!
+              if (key === "Skin" && !lite) {
+                cm.onBeforeCompile = (shader) => {
+                  shader.fragmentShader = shader.fragmentShader.replace(
+                    "#include <lights_fragment_end>",
+                    `#include <lights_fragment_end>
+                    vec3 sssTint = vec3(0.88, 0.30, 0.14);
+                    float sssRim = pow(1.0 - max(dot(normalize(vNormal), normalize(vViewPosition)), 0.0), 2.4);
+                    reflectedLight.directDiffuse += diffuseColor.rgb * sssTint * (0.14 + 0.18 * sssRim);
+                    `,
+                  );
+                };
+              }
               clonedCache.set(key, cm);
               mats[key] = cm;
             }

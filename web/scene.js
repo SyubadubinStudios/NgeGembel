@@ -1,6 +1,7 @@
 import { artDirection } from "./art";
 import { actors } from "./actors";
 import { districts } from "./districts";
+import { createGraphicsPipeline } from "./graphics";
 import * as T from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
@@ -60,16 +61,6 @@ export function village(places) {
   const camera = new T.PerspectiveCamera(54, 1, 0.1, 165);
   scene.environment = createTropicalEnvMap(renderer);
   scene.environmentIntensity = 0.68;
-
-  let resolution = lite ? 0.93 : Math.min(devicePixelRatio, 1.5);
-  function resize() {
-    renderer.setPixelRatio(resolution);
-    renderer.setSize(innerWidth, innerHeight);
-    camera.aspect = innerWidth / innerHeight;
-    camera.updateProjectionMatrix();
-  }
-  resize();
-  addEventListener("resize", resize);
 
   // Rich Atmospheric Tropical Sky Dome with Rayleigh Horizon, Sun Corona, Drifting Clouds & Night Stars
   const sky = new T.Color(0x8ad8fa);
@@ -398,7 +389,7 @@ export function village(places) {
     return s;
   });
 
-  const { updateEnv, ready: districtsReady } = districts({
+  const { updateEnv, setPlanarEnabled, ready: districtsReady } = districts({
     scene,
     box,
     tree,
@@ -413,6 +404,15 @@ export function village(places) {
   });
   finish();
 
+  const gfx = createGraphicsPipeline({
+    renderer,
+    scene,
+    camera,
+    sun,
+    lite,
+    onPlanarToggle: setPlanarEnabled,
+  });
+
   // Rigged realistic Oyen the Cat (oyen.glb) with live tail sway & trot animation!
   let cat = null;
   let catBones = {};
@@ -425,6 +425,17 @@ export function village(places) {
       if (o.isMesh) {
         o.castShadow = !lite;
         o.receiveShadow = true;
+        // Subtle subsurface warmth on Oyen's pink ears & nose
+        if (!lite && o.material?.name?.startsWith("CatPink")) {
+          o.material.onBeforeCompile = (shader) => {
+            shader.fragmentShader = shader.fragmentShader.replace(
+              "#include <lights_fragment_end>",
+              `#include <lights_fragment_end>
+              reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.45, 0.35) * 0.25;
+              `,
+            );
+          };
+        }
       }
     });
     scene.add(cat);
@@ -496,7 +507,53 @@ export function village(places) {
     }
   }
 
-  const ready = Promise.all([actorsReady, cartReady, districtsReady, oyenReady]);
+  // Sunlit Tropical Dust Motes & Nighttime Glowing Fireflies (Kunang-Kunang)
+  const moteCount = lite ? 40 : 110;
+  const moteBase = new Float32Array(moteCount * 3);
+  const motePos = new Float32Array(moteCount * 3);
+  for (let j = 0; j < moteCount; j++) {
+    const mx = rand() * 54 - 27;
+    const my = 0.6 + rand() * 4.4;
+    const mz = rand() * 58 - 29;
+    moteBase[j * 3] = motePos[j * 3] = mx;
+    moteBase[j * 3 + 1] = motePos[j * 3 + 1] = my;
+    moteBase[j * 3 + 2] = motePos[j * 3 + 2] = mz;
+  }
+  const moteGeo = new T.BufferGeometry();
+  moteGeo.setAttribute("position", new T.BufferAttribute(motePos, 3));
+  const moteMat = new T.PointsMaterial({
+    color: 0xfff1c4,
+    size: 0.085,
+    transparent: true,
+    opacity: 0.42,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
+  });
+  const motes = new T.Points(moteGeo, moteMat);
+  scene.add(motes);
+
+  // Dynamic Raindrop Ground Splash Rings popping around the player during rain
+  const splashGeo = new T.RingGeometry(0.03, 0.085, 12);
+  splashGeo.rotateX(-Math.PI / 2);
+  const splashes = Array.from({ length: lite ? 8 : 22 }, (_, i) => {
+    const m = new T.Mesh(
+      splashGeo,
+      new T.MeshBasicMaterial({
+        color: 0xd8f0ff,
+        transparent: true,
+        opacity: 0.45,
+        depthWrite: false,
+      }),
+    );
+    m.visible = false;
+    scene.add(m);
+    return { mesh: m, ox: rand() * 14 - 7, oz: rand() * 14 - 7, phase: i * 0.27 };
+  });
+
+  const ready = Promise.all([actorsReady, cartReady, districtsReady, oyenReady]).then(() => {
+    // Bake local Kampung Senggol CubeCamera Reflection Probe once textures/GLBs settle
+    setTimeout(() => gfx.bakeReflectionProbe([player, marker]), 800);
+  });
 
   function render(s, x, z, y, yaw, t, moving, menu, checkpoint) {
     player.position.set(x, y, z);
@@ -602,6 +659,32 @@ export function village(places) {
     rain.visible = isRain;
     if (isRain) rain.position.set(x, -((t * 19) % 12) + 12, z);
 
+    // Raindrop splash rings on wet asphalt around player
+    for (const sp of splashes) {
+      sp.mesh.visible = isRain;
+      if (!isRain) continue;
+      const life = (t * 2.2 + sp.phase) % 1;
+      if (life < 0.06) {
+        sp.mesh.position.set(x + sp.ox, 0.018, z + sp.oz);
+      }
+      sp.mesh.scale.setScalar(0.35 + life * 2.4);
+      sp.mesh.material.opacity = (1 - life) * 0.48;
+    }
+
+    // Sunlit golden dust motes by day -> warm pulsing fireflies (kunang-kunang) by dusk/night!
+    const nightAmt = Math.max(0, 0.52 - day) * 2.0;
+    const mp = moteGeo.attributes.position.array;
+    for (let j = 0; j < moteCount; j++) {
+      const i3 = j * 3;
+      mp[i3] = moteBase[i3] + Math.sin(t * 0.65 + j) * 0.45;
+      mp[i3 + 1] = moteBase[i3 + 1] + Math.sin(t * 1.1 + j * 1.7) * 0.28;
+      mp[i3 + 2] = moteBase[i3 + 2] + Math.cos(t * 0.58 + j * 1.3) * 0.45;
+    }
+    moteGeo.attributes.position.needsUpdate = true;
+    moteMat.color.setHex(nightAmt > 0.2 ? 0xc8ff64 : 0xffeec2);
+    moteMat.size = nightAmt > 0.2 ? 0.13 : 0.072;
+    moteMat.opacity = isRain ? 0.0 : nightAmt > 0.2 ? 0.55 + 0.35 * Math.sin(t * 4.2) : 0.26;
+
     if (menu) {
       camera.position.set(2.5 + Math.sin(t * 0.16), 4.1, 14.8);
       camera.lookAt(-0.8, 2.0, 1);
@@ -643,14 +726,15 @@ export function village(places) {
       lm.emissiveIntensity = 0.8 + nightGlow * 4.5;
     }
 
-    renderer.render(scene, camera);
+    gfx.renderFrame({ t, day, rain: isRain, menu, sunDir, yaw });
   }
 
-  function adapt(fps) {
-    if (fps < 23 && resolution > (lite ? 0.68 : 0.86)) {
-      resolution = Math.max(lite ? 0.68 : 0.86, resolution * 0.85);
-      resize();
-    }
-  }
-  return { player, render, blocks, adapt, ready };
+  return {
+    player,
+    render,
+    blocks,
+    adapt: gfx.adapt,
+    ready,
+    graphics: gfx,
+  };
 }

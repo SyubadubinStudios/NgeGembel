@@ -211,6 +211,20 @@ window.startGame = async (api, places, story, endings, outcomes) => {
           menu();
         },
       ],
+      [
+        "Grafis<span>" + game.graphics.getQualityLabel() + "</span>",
+        () => {
+          game.graphics.cycleQuality();
+          menu();
+        },
+      ],
+      [
+        "Motion blur<span>" + (game.graphics.getMotionBlur() ? "Aktif" : "Mati") + "</span>",
+        () => {
+          game.graphics.setMotionBlur(!game.graphics.getMotionBlur());
+          menu();
+        },
+      ],
       ["Kredit", credits],
     );
     modal(

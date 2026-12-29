@@ -21,19 +21,28 @@ async function snap(name, state, extra = null) {
   page.on("response", (r) => {
     if (!r.ok() && r.status() >= 400) errors.push(`${name} HTTP ${r.status()} ${r.url()}`);
   });
-  await page.addInitScript((st) => localStorage.setItem("nge-v1", JSON.stringify(st)), state);
+  await page.addInitScript((st) => {
+    localStorage.setItem("graphics", "ultra");
+    localStorage.setItem("motionBlur", "off");
+    if (st) localStorage.setItem("nge-v1", JSON.stringify(st));
+  }, state);
   await page.goto("http://127.0.0.1:5188");
   await page.waitForSelector("h1");
-  await page.getByRole("button", { name: "Lanjut main" }).click();
-  await page.waitForSelector("#stats");
+  if (state) {
+    await page.getByRole("button", { name: "Lanjut main" }).click();
+    await page.waitForSelector("#stats");
+  }
   if (extra) await extra(page);
-  await page.waitForTimeout(1000);
+  await page.waitForTimeout(1400);
   await page.screenshot({ path: `${outDir}/${name}.jpg`, quality: 92 });
   console.log("Captured", `${outDir}/${name}.jpg`);
   await ctx.close();
 }
 
 try {
+  // Ultra-quality Main Menu & Kampung Senggol Street showcase (GTAO, Bloom, LUT, Decals, Reflection Probe, God Rays!)
+  await snap("menu", null);
+  await snap("game", { hero: 0, x: 0, z: 13, stage: 0, time: 452 });
   // Clean 3/4 Vespa showcase in open center intersection (x=0, z=0 -> zero porch awning overhang!)
   await snap("vespa", { hero: 0, x: 0, z: 0, stage: 8, time: 740, bike: false }, async (page) => {
     await page.keyboard.press("v");
@@ -53,8 +62,10 @@ try {
   await snap("kampung-ndeso", { hero: 5, x: -96, z: 118, stage: 8, time: 740 });
   // Lereng Gunung campsite with volcanic peaks, tents & flickering campfire at dusk
   await snap("lereng-gunung", { hero: 6, x: 0, z: -116, stage: 8, time: 1090 });
-  // Dynamic rain, wet asphalt & reflective raindrop puddles with Oyen outside Warung Bu Yati
+  // Dynamic rain, wet asphalt, SSR & reflective raindrop puddles with Oyen outside Warung Bu Yati
   await snap("hujan-genangan", { hero: 0, x: 0, z: 12, stage: 8, time: 560 });
+  // Kampung Senggol at Dusk/Night (Bloom on porch lamps, warung bulbs, glowing windows & fireflies!)
+  await snap("malam-kampung", { hero: 0, x: 0, z: 13, stage: 8, time: 1175 });
 
   console.log("Total errors:", errors.length, errors);
   if (errors.length) process.exitCode = 1;

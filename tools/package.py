@@ -6,7 +6,7 @@ import shutil
 import subprocess
 import tarfile
 
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 base = Path("publish")
 release = base / "release"
 release.mkdir(parents=True, exist_ok=True)

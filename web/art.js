@@ -1,6 +1,117 @@
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { DecalGeometry } from "three/examples/jsm/geometries/DecalGeometry.js";
+
+// Inject view-dependent backlit translucency onto thin foliage/cloth materials
+function enableTranslucency(mat, tintHex, strength = 0.34) {
+  const tint = new T.Color(tintHex);
+  mat.onBeforeCompile = (shader) => {
+    shader.uniforms.uTransTint = { value: tint };
+    shader.uniforms.uTransStrength = { value: strength };
+    shader.fragmentShader =
+      "uniform vec3 uTransTint;\nuniform float uTransStrength;\n" +
+      shader.fragmentShader.replace(
+        "#include <lights_fragment_end>",
+        `#include <lights_fragment_end>
+        vec3 tViewDir = normalize(vViewPosition);
+        float tBack = pow(clamp(dot(tViewDir, vec3(0.45, -0.55, -0.55)), 0.0, 1.0), 2.2);
+        reflectedLight.indirectDiffuse += diffuseColor.rgb * uTransTint * (0.12 + uTransStrength * tBack);
+        `,
+      );
+  };
+}
+
+// Create baked vertical crevice Ambient Occlusion + subtle warm GI bounce Lightmap texture
+function createBakedAoAndLightMaps() {
+  const aoCanvas = document.createElement("canvas");
+  aoCanvas.width = 64;
+  aoCanvas.height = 128;
+  const actx = aoCanvas.getContext("2d");
+  const agrad = actx.createLinearGradient(0, 0, 0, 128);
+  // Darken top under-eave crevice & bottom ground-contact plinth for natural architectural grounding
+  agrad.addColorStop(0.0, "#8f8f8f");
+  agrad.addColorStop(0.14, "#f4f4f4");
+  agrad.addColorStop(0.84, "#ffffff");
+  agrad.addColorStop(0.95, "#b4b4b4");
+  agrad.addColorStop(1.0, "#757575");
+  actx.fillStyle = agrad;
+  actx.fillRect(0, 0, 64, 128);
+  const aoTex = new T.CanvasTexture(aoCanvas);
+
+  const lmCanvas = document.createElement("canvas");
+  lmCanvas.width = 64;
+  lmCanvas.height = 128;
+  const lctx = lmCanvas.getContext("2d");
+  const lgrad = lctx.createLinearGradient(0, 0, 0, 128);
+  // Subtle sky-blue zenith bounce + warm terracotta ground bounce (baked GI lightmap!)
+  lgrad.addColorStop(0.0, "#4c5a6c");
+  lgrad.addColorStop(0.45, "#5a564e");
+  lgrad.addColorStop(1.0, "#6e553e");
+  lctx.fillStyle = lgrad;
+  lctx.fillRect(0, 0, 64, 128);
+  const lmTex = new T.CanvasTexture(lmCanvas);
+  lmTex.colorSpace = T.SRGBColorSpace;
+  return { aoTex, lmTex };
+}
+
+// Create authentic Indonesian Kampung wall poster / moss / road drain decals
+function createDecalTexture(kind, text1 = "", text2 = "", accent = "#bf3827") {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, 256, 256);
+
+  if (kind === "poster") {
+    ctx.fillStyle = "#f4ebd2";
+    ctx.fillRect(14, 14, 228, 228);
+    ctx.fillStyle = accent;
+    ctx.fillRect(14, 14, 228, 62);
+    ctx.strokeStyle = "#2b2520";
+    ctx.lineWidth = 5;
+    ctx.strokeRect(18, 18, 220, 220);
+    ctx.fillStyle = "#fff8e6";
+    ctx.textAlign = "center";
+    ctx.font = "bold 26px Arial";
+    ctx.fillText(text1, 128, 54, 206);
+    ctx.fillStyle = "#22201d";
+    ctx.font = "bold 22px Arial";
+    ctx.fillText(text2, 128, 136, 200);
+    ctx.fillStyle = accent;
+    ctx.fillRect(42, 168, 172, 42);
+    ctx.fillStyle = "#fff8e6";
+    ctx.font = "bold 20px Arial";
+    ctx.fillText("RT 03 • RW 06", 128, 196);
+  } else if (kind === "moss") {
+    // Organic tropical dampness & moss stains along base of plastered kampung walls
+    const g = ctx.createRadialGradient(128, 190, 12, 128, 170, 118);
+    g.addColorStop(0, "rgba(44, 62, 30, 0.56)");
+    g.addColorStop(0.55, "rgba(56, 70, 38, 0.28)");
+    g.addColorStop(1, "rgba(56, 70, 38, 0.0)");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 36; i++) {
+      ctx.fillStyle = i % 2 ? "rgba(38,54,24,0.22)" : "rgba(70,62,42,0.18)";
+      ctx.beginPath();
+      ctx.arc((i * 53) % 210 + 22, 120 + ((i * 37) % 120), 10 + (i % 18), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (kind === "grate") {
+    // Weathered iron stormwater drain grate (tutup got) on asphalt edge
+    ctx.fillStyle = "rgba(38,42,46,0.92)";
+    ctx.fillRect(22, 22, 212, 212);
+    ctx.fillStyle = "rgba(12,14,16,0.95)";
+    for (let y = 42; y < 210; y += 26) ctx.fillRect(40, y, 176, 13);
+    ctx.strokeStyle = "rgba(108,112,116,0.75)";
+    ctx.lineWidth = 6;
+    ctx.strokeRect(24, 24, 208, 208);
+  }
+  const tex = new T.CanvasTexture(c);
+  tex.colorSpace = T.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
 
 export function artDirection({
   scene,
@@ -16,7 +127,9 @@ export function artDirection({
   const caps = renderer.capabilities.getMaxAnisotropy();
   const surfaces = {};
 
-  function pbr(name, u, v, strength = 0.72) {
+  const { aoTex, lmTex } = createBakedAoAndLightMaps();
+
+  function pbr(name, u, v, strength = 0.72, bump = 0.0, useAo = false) {
     function map(type) {
       const texture = loader.load(
         "_content/Game/materials/" + name + "_" + type + ".jpg",
@@ -30,26 +143,39 @@ export function artDirection({
       if (type === "Diffuse") texture.colorSpace = T.SRGBColorSpace;
       return texture;
     }
+    const diff = map("Diffuse");
     const material = new T.MeshStandardMaterial({
-      map: map("Diffuse"),
+      map: diff,
       roughness: 1,
     });
     if (!lite || name === "asphalt_02") {
       material.normalMap = map("nor_gl");
       material.normalScale.setScalar(strength);
-      material.roughnessMap = map("Rough");
+      const rough = map("Rough");
+      material.roughnessMap = rough;
+      // Height / micro-relief bump from surface texture for depth on brick, clay & asphalt
+      if (!lite && bump > 0) {
+        material.bumpMap = rough;
+        material.bumpScale = bump;
+      }
+    }
+    if (useAo && !lite) {
+      material.aoMap = aoTex;
+      material.aoMapIntensity = 0.58;
+      material.lightMap = lmTex;
+      material.lightMapIntensity = 0.34;
     }
     return material;
   }
 
-  surfaces.asphalt = pbr("asphalt_02", 2, 12, 0.85);
-  surfaces.plaster = pbr("white_plaster_02", 2, 1.5, 0.65);
-  surfaces.clay = pbr("clay_roof_tiles", 3, 2, 0.82);
-  surfaces.wood = pbr("wood_table_001", 1, 1, 0.45);
-  surfaces.grass = pbr("grass_ground", 55, 55, 0.65);
-  surfaces.brick = pbr("brick_wall_001", 2.6, 0.35, 0.78);
-  surfaces.concrete = pbr("concrete_floor_02", 0.55, 1.05, 0.6);
-  surfaces.cement = pbr("concrete_floor_02", 2, 2, 0.6);
+  surfaces.asphalt = pbr("asphalt_02", 2, 12, 0.85, 0.035, false);
+  surfaces.plaster = pbr("white_plaster_02", 2, 1.5, 0.65, 0.02, true);
+  surfaces.clay = pbr("clay_roof_tiles", 3, 2, 0.86, 0.06, false);
+  surfaces.wood = pbr("wood_table_001", 1, 1, 0.45, 0.025, false);
+  surfaces.grass = pbr("grass_ground", 55, 55, 0.65, 0.02, false);
+  surfaces.brick = pbr("brick_wall_001", 2.6, 0.35, 0.80, 0.055, true);
+  surfaces.concrete = pbr("concrete_floor_02", 0.55, 1.05, 0.6, 0.02, true);
+  surfaces.cement = pbr("concrete_floor_02", 2, 2, 0.6, 0.02, false);
   surfaces.track = surfaces.asphalt.clone();
   for (const prop of ["map", "normalMap", "roughnessMap"]) {
     if (surfaces.asphalt[prop]) {
@@ -119,6 +245,7 @@ export function artDirection({
     vertexColors: true,
     roughness: 0.62,
   });
+  if (!lite) enableTranslucency(surfaces.foliage, 0x9cd844, 0.42);
 
   // Sculpted organic foliage cluster for tropical mango / banyan shade trees
   const canopyGeo = new T.IcosahedronGeometry(0.55, 2);
@@ -211,6 +338,7 @@ export function artDirection({
     vertexColors: true,
     roughness: 0.72,
   });
+  if (!lite) enableTranslucency(surfaces.palm, 0x9ed43e, 0.48);
 
   const metal = new T.MeshStandardMaterial({
     color: 0xffffff,
@@ -406,6 +534,167 @@ export function artDirection({
     plant(front + dir * 1.14, 0.12, z + 1.56, 0.62);
   }
 
+  // Projected Decals (Indonesian Kampung posters, weathered wall moss stains & road drain grates)
+  function addKampungDecals() {
+    const posterDefs = [
+      ["LOMBA 17-AN", "PANJAT PINANG!", "#c43025"],
+      ["SERVIS VESPA", "BANG JALI OK!", "#1f687a"],
+      ["NASI UDUK", "WARUNG BU YATI", "#c87b1e"],
+      ["JAGA BERSIH", "KAMPUNG SENGGOL", "#23734a"],
+    ];
+    const posterMats = posterDefs.map(([t1, t2, acc]) =>
+      new T.MeshStandardMaterial({
+        map: createDecalTexture("poster", t1, t2, acc),
+        transparent: true,
+        roughness: 0.86,
+        polygonOffset: true,
+        polygonOffsetFactor: -4,
+        depthWrite: false,
+      }),
+    );
+    const mossMat = new T.MeshStandardMaterial({
+      map: createDecalTexture("moss"),
+      transparent: true,
+      roughness: 0.94,
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+      depthWrite: false,
+    });
+    const grateMat = new T.MeshStandardMaterial({
+      map: createDecalTexture("grate"),
+      transparent: true,
+      roughness: 0.55,
+      metalness: 0.65,
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+      depthWrite: false,
+    });
+
+    // Use genuine DecalGeometry projected onto house wall proxy meshes & asphalt surface
+    const wallProxy = new T.Mesh(new T.BoxGeometry(7.2, 4.0, 5.9));
+    let pIdx = 0;
+    for (const x of [-8.4, 8.4]) {
+      const dir = x < 0 ? 1 : -1;
+      for (const z of [-15, -9, 9, 15]) {
+        wallProxy.position.set(x, 2.0, z);
+        wallProxy.updateMatrixWorld(true);
+        // Tropical dampness/moss stain decal along lower wall foundation
+        const mossGeo = new DecalGeometry(
+          wallProxy,
+          new T.Vector3(x + dir * 3.6, 0.72, z + (pIdx % 2 ? 0.4 : -0.3)),
+          new T.Euler(0, dir > 0 ? Math.PI / 2 : -Math.PI / 2, 0),
+          new T.Vector3(2.2, 1.35, 0.3),
+        );
+        const mossMesh = new T.Mesh(mossGeo, mossMat);
+        mossMesh.receiveShadow = true;
+        scene.add(mossMesh);
+
+        // Authentic Indonesian kampung street poster decal
+        if (pIdx % 2 === 0) {
+          const postGeo = new DecalGeometry(
+            wallProxy,
+            new T.Vector3(x + dir * 3.6, 1.82, z - 2.42),
+            new T.Euler(0, dir > 0 ? Math.PI / 2 : -Math.PI / 2, (pIdx % 3 - 1) * 0.04),
+            new T.Vector3(0.68, 0.74, 0.25),
+          );
+          const postMesh = new T.Mesh(postGeo, posterMats[(pIdx >> 1) % posterMats.length]);
+          postMesh.receiveShadow = true;
+          scene.add(postMesh);
+        }
+        pIdx++;
+      }
+    }
+
+    // Cast-iron road stormwater grates & zebra crosswalk stripes projected onto central asphalt
+    const roadProxy = new T.Mesh(new T.BoxGeometry(10, 0.1, 64));
+    roadProxy.position.set(0, -0.05, 0);
+    roadProxy.updateMatrixWorld(true);
+    for (const gz of [-18, -4, 10, 20]) {
+      for (const gx of [-3.55, 3.55]) {
+        const gGeo = new DecalGeometry(
+          roadProxy,
+          new T.Vector3(gx, 0.0, gz),
+          new T.Euler(-Math.PI / 2, 0, 0),
+          new T.Vector3(0.72, 0.72, 0.2),
+        );
+        const gMesh = new T.Mesh(gGeo, grateMat);
+        gMesh.receiveShadow = true;
+        scene.add(gMesh);
+      }
+    }
+    // Faded painted pedestrian zebra crossing near the northern Gapura
+    const stripeMat = new T.MeshStandardMaterial({
+      color: 0xe6dec8,
+      roughness: 0.88,
+      transparent: true,
+      opacity: 0.68,
+      polygonOffset: true,
+      polygonOffsetFactor: -3,
+      depthWrite: false,
+    });
+    for (let sx = -2.8; sx <= 2.81; sx += 0.93) {
+      const zGeo = new DecalGeometry(
+        roadProxy,
+        new T.Vector3(sx, 0.0, -21.2),
+        new T.Euler(-Math.PI / 2, 0, 0),
+        new T.Vector3(0.42, 1.85, 0.2),
+      );
+      const zMesh = new T.Mesh(zGeo, stripeMat);
+      zMesh.receiveShadow = true;
+      scene.add(zMesh);
+    }
+  }
+
+  // True multi-level THREE.LOD outer-perimeter tropical shade trees (High / Medium / Low detail)
+  function addLodPerimeterTrees() {
+    const hiTrunk = new T.CylinderGeometry(0.18, 0.28, 3.2, 10);
+    const loTrunk = new T.CylinderGeometry(0.20, 0.28, 3.2, 5);
+    const hiCrown = canopyGeo;
+    const medCrown = new T.IcosahedronGeometry(1.45, 1);
+    const loCrown = new T.OctahedronGeometry(1.45, 0);
+    const medMat = new T.MeshStandardMaterial({ color: 0x3b6c2c, roughness: 0.84 });
+    const loMat = new T.MeshStandardMaterial({ color: 0x346229, roughness: 0.9 });
+
+    const coords = [
+      [-40, -18], [40, -18], [-40, 18], [40, 18],
+      [-42, -55], [42, -55], [-42, 55], [42, 55],
+      [-72, -25], [72, -25], [-72, 25], [72, 25],
+      [-75, -70], [75, -70], [-75, 70], [75, 70],
+    ];
+    for (const [lx, lz] of coords) {
+      const lod = new T.LOD();
+      // Level 0 (0 - 42m): detailed trunk + layered organic foliage clusters
+      const g0 = new T.Group();
+      const t0 = new T.Mesh(hiTrunk, surfaces.wood);
+      t0.position.y = 1.6;
+      g0.add(t0);
+      for (const [ox, oy, oz, sc] of [[0, 3.8, 0, 2.5], [-1.0, 3.3, 0.7, 1.8], [1.0, 3.2, -0.6, 1.7]]) {
+        const c = new T.Mesh(hiCrown, surfaces.foliage);
+        c.position.set(ox, oy, oz);
+        c.scale.setScalar(sc);
+        g0.add(c);
+      }
+      lod.addLevel(g0, 0);
+
+      // Level 1 (42 - 92m): medium poly trunk + single crown
+      const g1 = new T.Group();
+      const t1 = new T.Mesh(loTrunk, surfaces.wood);
+      t1.position.y = 1.6;
+      const c1 = new T.Mesh(medCrown, medMat);
+      c1.position.y = 3.7;
+      g1.add(t1, c1);
+      lod.addLevel(g1, 42);
+
+      // Level 2 (92m+): ultra-light distant silhouette
+      const c2 = new T.Mesh(loCrown, loMat);
+      c2.position.y = 3.6;
+      lod.addLevel(c2, 92);
+
+      lod.position.set(lx, 0, lz);
+      scene.add(lod);
+    }
+  }
+
   // Real Blender Gerobak GLB loader & placer!
   const cartSpots = [];
   const steamEmitters = [];
@@ -508,6 +797,8 @@ export function artDirection({
 
   function finish() {
     landmarks();
+    addKampungDecals();
+    addLodPerimeterTrees();
 
     // Sculpted Timber & Brick Kampung Senggol Gate (Gapura Nusantara)
     const panel = document.createElement("canvas");
@@ -626,6 +917,10 @@ export function artDirection({
 
     const baseMaterial = new T.MeshStandardMaterial({ roughness: 0.78 });
     for (const { list, name, geo } of bags.values()) {
+      // Ensure uv1 exists whenever aoMap/lightMap are used on the geometry
+      if (!geo.attributes.uv1 && geo.attributes.uv) {
+        geo.setAttribute("uv1", geo.attributes.uv);
+      }
       const mat = surfaces[name] || baseMaterial;
       const batch = new T.InstancedMesh(geo, mat, list.length);
       list.forEach((m, i) => {

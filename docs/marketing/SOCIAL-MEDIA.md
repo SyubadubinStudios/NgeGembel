@@ -25,7 +25,7 @@
 > ✅ Model 3D PBR Realistis + Cuaca & Air Dinamis
 > ✅ 100% Offline & GRATIS untuk Windows, Linux, macOS, dan Android!
 >
-> 🔗 Unduh installer resminya di sini: https://github.com/SyubadubinStudios/NgeGembel/releases/tag/v1.0.0
+> 🔗 Unduh installer resminya di sini: https://github.com/SyubadubinStudios/NgeGembel/releases/tag/v1.1.0
 >
 > #NgeGembel #SyubadubinStudios #GameIndonesia #IndieGameID #OpenWorld3D #KucingOyen #VespaIndonesia #GameLokal
 
@@ -37,7 +37,7 @@
 > Rescue Oyen the orange tabby cat, help 30 colorful kampung neighbors with persistent schedules & memory, unlock a classic turquoise Vespa, race the RT 03 circuit, fish along coastal piers, and shape your community across 26 story missions & 6 endings!
 >
 > 🎁 Free & 100% offline installers for Windows (MSI), Android (APK), Linux & macOS:
-> 👉 https://github.com/SyubadubinStudios/NgeGembel/releases/tag/v1.0.0
+> 👉 https://github.com/SyubadubinStudios/NgeGembel/releases/tag/v1.1.0
 >
 > #NgeGembel #SyubadubinStudios #IndieGame #IndonesianGame #ThreeJS #DotNet #OpenWorld #GameDev
 
@@ -92,7 +92,8 @@ Pasangkan poster promosi di atas dengan **cuplikan in-game nyata** dari [`docs/s
 | **Slide 7** | ![Kampung Nelayan](../screenshots/kampung-nelayan.jpg) | **Kampung Nelayan:** Dermaga kayu dan Perahu Jukung bercadik di atas shader air laut berombak — tempat memancing ikan laut & riset lingkungan! / *Coastal stilt piers, bobbing Perahu Jukung outrigger boats and animated Fresnel sea water.* |
 | **Slide 8** | ![Kampung Ndeso](../screenshots/kampung-ndeso.jpg) | **Kampung Ndeso:** Hamparan sawah terasering berair dengan rumpun padi hijau-keemasan dan saung petani khas pedesaan. / *Flooded terraced rice paddies, arching rice stalks and a traditional bamboo saung hut.* |
 | **Slide 9** | ![Lereng Gunung](../screenshots/lereng-gunung.jpg) | **Perkemahan Lereng Gunung:** Suasana senja sejuk dengan pegunungan vulkanik, tenda A-frame, dan api unggun menyala hangat. / *Dusk mountain campsite with volcanic peaks, canvas A-frame tents and flickering campfire.* |
-| **Slide 10** | ![Hujan & Genangan](../screenshots/hujan-genangan.jpg) | **Hujan Tropis & Genangan Reflektif:** Cuaca dinamis membuat aspal mengilap dengan genangan beriak tetes hujan dan harga warung ikut berubah! / *Dynamic tropical rain brings glossy wet asphalt, animated raindrop ripple puddles and economy shifts.* |
+| **Slide 10** | ![Hujan & Genangan](../screenshots/hujan-genangan.jpg) | **Hujan Tropis & Genangan Reflektif:** Cuaca dinamis membuat aspal mengilap dengan genangan beriak tetes hujan, percikan air, dan harga warung ikut berubah! / *Dynamic tropical rain brings glossy wet asphalt, animated raindrop ripple puddles and splash rings.* |
+| **Slide 11** | ![Malam Kampung Senggol](../screenshots/malam-kampung.jpg) | **Malam Hangat di Kampung:** Lampu jalan, bohlam warung, dan jendela rumah berpendar hangat (UnrealBloom) di bawah langit berbintang & kunang-kunang! / *Cozy starry kampung night with blooming warung bulbs, glowing windows and fireflies.* |
 
 ---
 

@@ -1,7 +1,7 @@
 <Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
   <Package Name="Nge-Gembel"
            Manufacturer="Syubadubin Studios"
-           Version="1.0.0.0"
+           Version="1.1.0.0"
            UpgradeCode="7A9B4C1E-8D2F-4E6A-B3C5-9F0E1D2A3B4C"
            Scope="perUser"
            InstallerVersion="500"

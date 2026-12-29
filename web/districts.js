@@ -1,5 +1,6 @@
 import * as T from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
+import { Reflector } from "three/examples/jsm/objects/Reflector.js";
 
 function createWaterMaterial(deepHex, shallowHex, flowX = 0.25, flowZ = 0.05) {
   return new T.ShaderMaterial({
@@ -12,6 +13,7 @@ function createWaterMaterial(deepHex, shallowHex, flowX = 0.25, flowZ = 0.05) {
       uSky: { value: new T.Color(0x9cd6f5) },
       uSunDir: { value: new T.Vector3(-0.5, 0.65, 0.55).normalize() },
       uFlow: { value: new T.Vector2(flowX, flowZ) },
+      uAlpha: { value: 0.90 },
     },
     vertexShader: `
       varying vec3 vWorldPos;
@@ -31,6 +33,7 @@ function createWaterMaterial(deepHex, shallowHex, flowX = 0.25, flowZ = 0.05) {
       uniform vec3 uSky;
       uniform vec3 uSunDir;
       uniform vec2 uFlow;
+      uniform float uAlpha;
       varying vec3 vWorldPos;
       varying vec2 vUv;
 
@@ -66,7 +69,7 @@ function createWaterMaterial(deepHex, shallowHex, flowX = 0.25, flowZ = 0.05) {
         float foam = smoothstep(0.06, 0.0, edge + h0 * 0.012);
         col = mix(col, vec3(0.88, 0.94, 0.95) * (0.35 + 0.65 * uDay), foam * 0.48);
 
-        gl_FragColor = vec4(col, 0.91);
+        gl_FragColor = vec4(col, uAlpha);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }
@@ -198,6 +201,40 @@ export function districts({ scene, box, tree, blocks, rand, ball, pole, rounded,
   coastSea.rotation.x = -Math.PI / 2;
   coastSea.position.set(113, 0.02, -131);
   scene.add(coastSea);
+
+  // True Planar Reflections (Reflector) rendered cleanly beneath translucent water surfaces!
+  const planarReflectors = [];
+  if (!lite) {
+    const riverMirror = new Reflector(new T.PlaneGeometry(60, 8.4), {
+      clipBias: 0.004,
+      textureWidth: 512,
+      textureHeight: 256,
+      color: 0x5c7c7a,
+    });
+    riverMirror.rotation.x = -Math.PI / 2;
+    riverMirror.position.set(0, -0.105, -36);
+    riverMirror.visible = false;
+    scene.add(riverMirror);
+
+    const seaMirror = new Reflector(new T.PlaneGeometry(76, 38), {
+      clipBias: 0.004,
+      textureWidth: 512,
+      textureHeight: 512,
+      color: 0x4c8ca0,
+    });
+    seaMirror.rotation.x = -Math.PI / 2;
+    seaMirror.position.set(113, 0.005, -131);
+    seaMirror.visible = false;
+    scene.add(seaMirror);
+
+    planarReflectors.push(riverMirror, seaMirror);
+  }
+  function setPlanarEnabled(on) {
+    for (const r of planarReflectors) r.visible = !!on;
+    // Lower top water alpha slightly when real planar reflections are visible underneath!
+    riverMat.uniforms.uAlpha.value = on ? 0.56 : 0.90;
+    seaMat.uniforms.uAlpha.value = on ? 0.58 : 0.90;
+  }
 
   // Wooden Kampung Bridge over Kali Ciliwung (enhanced planks, timber rail posts & pilings)
   box(wood, 0, 0.015, -36, 8, 0.16, 9);
@@ -346,9 +383,22 @@ export function districts({ scene, box, tree, blocks, rand, ball, pole, rounded,
         if (!o.isMesh) return;
         o.castShadow = !lite;
         o.receiveShadow = true;
-        if (o.material?.name?.startsWith("BoatSailStripe") && idx > 0) {
+        if (o.material?.name?.startsWith("BoatSail")) {
           o.material = o.material.clone();
-          o.material.color.setHex(sailColors[idx % sailColors.length]);
+          if (o.material.name.startsWith("BoatSailStripe") && idx > 0) {
+            o.material.color.setHex(sailColors[idx % sailColors.length]);
+          }
+          // Backlit canvas sail translucency!
+          if (!lite) {
+            o.material.onBeforeCompile = (shader) => {
+              shader.fragmentShader = shader.fragmentShader.replace(
+                "#include <lights_fragment_end>",
+                `#include <lights_fragment_end>
+                reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1.0, 0.88, 0.65) * 0.22;
+                `,
+              );
+            };
+          }
         }
       });
       scene.add(boat);
@@ -468,6 +518,7 @@ export function districts({ scene, box, tree, blocks, rand, ball, pole, rounded,
 
   return {
     updateEnv,
+    setPlanarEnabled,
     ready: Promise.all([angkotReady, perahuReady]),
   };
 }

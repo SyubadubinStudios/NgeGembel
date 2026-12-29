@@ -14,17 +14,17 @@ Explore a continuous **300 × 300 m** Indonesian 3D open-world adventure across 
 
 ## Unduh & Installer / Downloads & Platform Installers
 
-Unduh installer resmi terbaru dari halaman **[GitHub Releases v1.0.0](https://github.com/SyubadubinStudios/NgeGembel/releases/tag/v1.0.0)**:
+Unduh installer resmi terbaru dari halaman **[GitHub Releases v1.1.0](https://github.com/SyubadubinStudios/NgeGembel/releases/tag/v1.1.0)**:
 
 | Platform | Paket / Installer | Cara Pasang / How to Install |
 | --- | --- | --- |
-| **Windows 10/11 (x64)** | [`NgeGembel-1.0.0-Windows-x64-Setup.msi`](https://github.com/SyubadubinStudios/NgeGembel/releases/download/v1.0.0/NgeGembel-1.0.0-Windows-x64-Setup.msi) | Jalankan `.msi` (tanpa perlu admin). Otomatis membuat pintasan Start Menu & Desktop. Memerlukan .NET 10 Desktop Runtime & WebView2. / Run the `.msi` installer (per-user, no UAC needed). |
-| **Windows Portable** | [`NgeGembel-1.0.0-Windows-x64-Portable.zip`](https://github.com/SyubadubinStudios/NgeGembel/releases/download/v1.0.0/NgeGembel-1.0.0-Windows-x64-Portable.zip) | Ekstrak lalu jalankan `Desktop.exe`. / Extract and launch `Desktop.exe`. |
-| **Android (ARM64 & x86-64)** | [`NgeGembel-1.0.0-Android-Universal.apk`](https://github.com/SyubadubinStudios/NgeGembel/releases/download/v1.0.0/NgeGembel-1.0.0-Android-Universal.apk) | Pasang `.apk` di perangkat/emulator Android (offline penuh, tanpa izin jaringan). / Sideload `.apk` on Android devices or emulators (100% offline). |
-| **Linux (x64 Installer)** | [`NgeGembel-1.0.0-Linux-x64-Installer.sh`](https://github.com/SyubadubinStudios/NgeGembel/releases/download/v1.0.0/NgeGembel-1.0.0-Linux-x64-Installer.sh) | `chmod +x NgeGembel-1.0.0-Linux-x64-Installer.sh && ./NgeGembel-1.0.0-Linux-x64-Installer.sh` lalu jalankan `nge-gembel` (memerlukan ASP.NET Core 10 Runtime). |
-| **Linux (x64 Archive)** | [`NgeGembel-1.0.0-Linux-x64.tar.gz`](https://github.com/SyubadubinStudios/NgeGembel/releases/download/v1.0.0/NgeGembel-1.0.0-Linux-x64.tar.gz) | Ekstrak lalu jalankan `./play.sh`. / Extract and run `./play.sh`. |
-| **macOS** | [`NgeGembel-1.0.0-macOS-Installer.zip`](https://github.com/SyubadubinStudios/NgeGembel/releases/download/v1.0.0/NgeGembel-1.0.0-macOS-Installer.zip) | Ekstrak, klik kanan `Install-NgeGembel.command` → Open untuk memasang `Nge-Gembel.app` ke `~/Applications`. Untuk build Xcode MacCatalyst/iOS lihat [docs/Platforms.md](docs/Platforms.md). |
-| **Portable Multi-OS** | [`NgeGembel-1.0.0-Portable.zip`](https://github.com/SyubadubinStudios/NgeGembel/releases/download/v1.0.0/NgeGembel-1.0.0-Portable.zip) | Ekstrak lalu jalankan `dotnet Browser.dll --urls http://127.0.0.1:5188`. / Extract and launch local server with ASP.NET Core 10 Runtime. |
+| **Windows 10/11 (x64)** | [`NgeGembel-1.1.0-Windows-x64-Setup.msi`](https://github.com/SyubadubinStudios/NgeGembel/releases/download/v1.1.0/NgeGembel-1.1.0-Windows-x64-Setup.msi) | Jalankan `.msi` (tanpa perlu admin). Otomatis membuat pintasan Start Menu & Desktop. Memerlukan .NET 10 Desktop Runtime & WebView2. / Run the `.msi` installer (per-user, no UAC needed). |
+| **Windows Portable** | [`NgeGembel-1.1.0-Windows-x64-Portable.zip`](https://github.com/SyubadubinStudios/NgeGembel/releases/download/v1.1.0/NgeGembel-1.1.0-Windows-x64-Portable.zip) | Ekstrak lalu jalankan `Desktop.exe`. / Extract and launch `Desktop.exe`. |
+| **Android (ARM64 & x86-64)** | [`NgeGembel-1.1.0-Android-Universal.apk`](https://github.com/SyubadubinStudios/NgeGembel/releases/download/v1.1.0/NgeGembel-1.1.0-Android-Universal.apk) | Pasang `.apk` di perangkat/emulator Android (offline penuh, tanpa izin jaringan). / Sideload `.apk` on Android devices or emulators (100% offline). |
+| **Linux (x64 Installer)** | [`NgeGembel-1.1.0-Linux-x64-Installer.sh`](https://github.com/SyubadubinStudios/NgeGembel/releases/download/v1.1.0/NgeGembel-1.1.0-Linux-x64-Installer.sh) | `chmod +x NgeGembel-1.1.0-Linux-x64-Installer.sh && ./NgeGembel-1.1.0-Linux-x64-Installer.sh` lalu jalankan `nge-gembel` (memerlukan ASP.NET Core 10 Runtime). |
+| **Linux (x64 Archive)** | [`NgeGembel-1.1.0-Linux-x64.tar.gz`](https://github.com/SyubadubinStudios/NgeGembel/releases/download/v1.1.0/NgeGembel-1.1.0-Linux-x64.tar.gz) | Ekstrak lalu jalankan `./play.sh`. / Extract and run `./play.sh`. |
+| **macOS** | [`NgeGembel-1.1.0-macOS-Installer.zip`](https://github.com/SyubadubinStudios/NgeGembel/releases/download/v1.1.0/NgeGembel-1.1.0-macOS-Installer.zip) | Ekstrak, klik kanan `Install-NgeGembel.command` → Open untuk memasang `Nge-Gembel.app` ke `~/Applications`. Untuk build Xcode MacCatalyst/iOS lihat [docs/Platforms.md](docs/Platforms.md). |
+| **Portable Multi-OS** | [`NgeGembel-1.1.0-Portable.zip`](https://github.com/SyubadubinStudios/NgeGembel/releases/download/v1.1.0/NgeGembel-1.1.0-Portable.zip) | Ekstrak lalu jalankan `dotnet Browser.dll --urls http://127.0.0.1:5188`. / Extract and launch local server with ASP.NET Core 10 Runtime. |
 
 ---
 
@@ -33,7 +33,7 @@ Unduh installer resmi terbaru dari halaman **[GitHub Releases v1.0.0](https://gi
 - **8 Karakter Playable Beragam**: Ujang, Siti, Pak Darto, Bu Yati, Bang Jali, Mpok Nani, Mbah Karto, dan Mak Ijah — masing-masing dengan busana & aksesori khas Indonesia (topi, peci, hijab, konde, celemek, kacamata, ransel) dan peta PBR kain/denim/kulit tertanam (`warga.glb`).
 - **Kucing Oyen (`oyen.glb`)**: Kucing kampung oranye *mackerel tabby* bertulang 9-bone dengan tekstur bulu tabby PBR, lonceng kuningan, animasi kibasan ekor, dan perilaku mengikuti pemain.
 - **Kendaraan & Properti Khas Nusantara**: Vespa klasik beroda berputar & asap knalpot (`vespa.glb`), minibus Angkot metalik (`angkot.glb`), Perahu Jukung bercadik yang bergoyang mengikuti ombak (`perahu.glb`), dan Gerobak Warung beretalase kaca, dandang berasap, serta kaleng kerupuk biru (`gerobak.glb`).
-- **Grafis PBR & Shader Dinamis**: Peta refleksi IBL HDRI tropis prosedural (`PMREMGenerator`), kubah langit dengan awan bergerak & bintang malam, shader GLSL air realistis (gelombang, Fresnel, kilau matahari, buih tepi), genangan reflektif beriak tetes hujan, serta lampu jalan/rumah/warung otomatis saat senja & malam.
+- **Grafis AAA, PBR Lanjutan & Post-Processing (`web/graphics.js`)**: PBR lengkap (`albedo`, `normal`, `roughness`, `metallic`, *height/bump relief*, *baked crevice AO & GI lightmap*), *backlit translucency* pada daun & layar, *Subsurface Scattering (SSS)* pada kulit karakter & telinga Oyen, *DecalGeometry* (poster kampung, lumut dinding, tutup got, zebra cross), `CubeCamera` *Reflection Probe* + *Planar Reflections* (`Reflector`) pada air, `EffectComposer` (**GTAO**, **UnrealBloom**, **Color Grading Film LUT**, **Volumetric God Rays**, **Wet SSR**, **Depth of Field**, **Motion Blur** yang dapat dimatikan di menu, **Vignette**, **Chromatic Aberration**, **Film Grain**, **FXAA**, **FSR-style RCAS sharpening**), `InstancedMesh` + `THREE.LOD` 3 tingkat, partikel dinamis (hujan, percikan tetes hujan, uap warung, asap Vespa, debu sinar matahari, kunang-kunang malam), serta **5 Preset Grafis** (`Ringan`, `Sedang`, `Tinggi`, `Ultra`, `Sinematik`).
 - **6 Kawasan Terhubung**: Kampung Senggol Jakarta, Kali Ciliwung, Kampung Ndeso, Terminal Akhir Dunia, Kampung Nelayan, dan Lereng Gunung + Sirkuit Balap RT 03.
 
 ---
@@ -82,10 +82,15 @@ Seluruh cuplikan di bawah diambil langsung dari mesin WebGL 2 / Three.js game da
 *Mbah Karto tiba di perkemahan Lereng Gunung menjelang malam, lengkap dengan jajaran pegunungan vulkanik prosedural, tenda kanvas A-frame, dan api unggun menyala hangat.*
 *Mbah Karto arrives at the Lereng Gunung campsite at dusk featuring sculpted volcanic peaks, A-frame canvas tents and a glowing campfire.*
 
-### 9. Cuaca Hujan Dinamis, Genangan Reflektif & Oyen / Dynamic Rain & Puddles
+### 9. Cuaca Hujan Dinamis, Genangan Reflektif & Percikan Air / Dynamic Rain & Puddles
 ![Hujan dan genangan reflektif di Kampung Senggol](docs/screenshots/hujan-genangan.jpg)
-*Hujan tropis mengubah aspal menjadi basah mengilap dengan genangan beriak tetes hujan, sementara Oyen berteduh di depan Warung Bu Yati.*
-*Tropical rain turns the asphalt glossy with animated raindrop-ripple puddles while Oyen sits outside Warung Bu Yati.*
+*Hujan tropis mengubah aspal menjadi basah mengilap dengan genangan beriak tetes hujan, percikan air di aspal, wet SSR, tutup got decal, sementara Oyen berteduh di depan Warung Bu Yati.*
+*Tropical rain turns the asphalt glossy with animated raindrop-ripple puddles, splash rings, wet-road SSR and stormwater drain decals while Oyen sits outside Warung Bu Yati.*
+
+### 10. Malam Kampung Senggol — Bloom Lampu, Jendela Hangat & Langit Berbintang / Kampung at Night
+![Suasana malam Kampung Senggol dengan bloom lampu dan bintang](docs/screenshots/malam-kampung.jpg)
+*Menjelang malam, pendaran UnrealBloom menerangi lampu jalan, lampu teras, bohlam Warung Bu Yati, dan jendela rumah, disertai langit malam berbintang serta kunang-kunang.*
+*At dusk and night, UnrealBloom softly illuminates streetlamps, porch lights, warung bulbs and warm house windows beneath a starry tropical sky and drifting fireflies.*
 
 ---
 
