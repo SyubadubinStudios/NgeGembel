@@ -13,7 +13,7 @@ dotnet publish src/Desktop -c Release -o publish/windows --self-contained false
 python tools/package.py
 ```
 
-Menghasilkan `publish/release/NgeGembel-1.0.0-Windows-x64-Setup.msi` (installer per-user dengan pintasan Start Menu & Desktop) serta `NgeGembel-1.0.0-Windows-x64-Portable.zip`.
+Menghasilkan `publish/release/NgeGembel-1.1.0-Windows-x64-Setup.msi` (installer per-user dengan pintasan Start Menu & Desktop) serta `NgeGembel-1.1.0-Windows-x64-Portable.zip`.
 
 Windows 10 build 19041+, WebView2 dan .NET Desktop Runtime 10 diperlukan. / Requires WebView2 and the .NET 10 Desktop Runtime.
 
@@ -40,11 +40,11 @@ dotnet publish src/Browser -r linux-x64 -c Release -o publish/linux --self-conta
 python tools/package.py
 ```
 
-Menghasilkan self-extracting installer `NgeGembel-1.0.0-Linux-x64-Installer.sh` (memasang ke `~/.local/share/nge-gembel`, perintah `nge-gembel`, dan entri menu desktop) serta arsip `NgeGembel-1.0.0-Linux-x64.tar.gz`. Memerlukan ASP.NET Core Runtime 10 dan peramban WebGL 2. / Produces both a self-extracting `.sh` installer and `.tar.gz` archive requiring ASP.NET Core Runtime 10.
+Menghasilkan self-extracting installer `NgeGembel-1.1.0-Linux-x64-Installer.sh` (memasang ke `~/.local/share/nge-gembel`, perintah `nge-gembel`, dan entri menu desktop) serta arsip `NgeGembel-1.1.0-Linux-x64.tar.gz`. Memerlukan ASP.NET Core Runtime 10 dan peramban WebGL 2. / Produces both a self-extracting `.sh` installer and `.tar.gz` archive requiring ASP.NET Core Runtime 10.
 
 ## macOS dan iOS / Apple platforms
 
-Untuk pemasangan cepat di macOS, gunakan `NgeGembel-1.0.0-macOS-Installer.zip` (ekstrak lalu buka `Install-NgeGembel.command` untuk membuat `~/Applications/Nge-Gembel.app`). Untuk build native MacCatalyst / iOS, gunakan Mac dengan Xcode dan workload MAUI yang sesuai. Uji simulator dahulu, kemudian uji paket bertanda tangan di perangkat fisik. Untuk Mac Intel gunakan RID `iossimulator-x64`.
+Untuk pemasangan cepat di macOS, gunakan `NgeGembel-1.1.0-macOS-Installer.zip` (ekstrak lalu buka `Install-NgeGembel.command` untuk membuat `~/Applications/Nge-Gembel.app`). Untuk build native MacCatalyst / iOS, gunakan Mac dengan Xcode dan workload MAUI yang sesuai. Uji simulator dahulu, kemudian uji paket bertanda tangan di perangkat fisik. Untuk Mac Intel gunakan RID `iossimulator-x64`.
 
 Use a Mac with Xcode and matching MAUI workloads. Test on the simulator before signing for physical devices. Use `iossimulator-x64` on Intel Macs.
 
